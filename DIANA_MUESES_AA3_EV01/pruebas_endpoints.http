@@ -1,0 +1,98 @@
+### Extensión "REST Client" de VS Code: clic en "Send Request" sobre cada bloque.
+### Orden recomendado: roles -> usuarios -> productos/servicios -> ventas -> gastos
+
+### Roles creados automáticamente (ADMINISTRADOR=1, OPERADOR=2)
+GET http://localhost:8080/roles
+
+### Registrar usuario (RF17)
+POST http://localhost:8080/usuarios
+Content-Type: application/json
+
+{ "nombre": "diana", "contrasena": "clave123", "rolId": 1 }
+
+### Iniciar sesión (RF17)
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{ "nombre": "diana", "contrasena": "clave123" }
+
+### Iniciar sesión con clave incorrecta (debe responder 401)
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{ "nombre": "diana", "contrasena": "mala" }
+
+### Registrar producto (RF09)
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{ "nombre": "Concentrado perro adulto 10kg", "descripcion": "Marca premium", "cantidadDisponible": 20, "precioVenta": 85000 }
+
+### Consultar inventario (RF12)
+GET http://localhost:8080/productos/2
+
+### Actualizar producto (RF10)
+PUT http://localhost:8080/productos/2
+Content-Type: application/json
+
+{ "nombre": "Concentrado perro adulto 10kg", "descripcion": "Marca premium", "cantidadDisponible": 25, "precioVenta": 88000 }
+
+### Registrar servicio
+POST http://localhost:8080/servicios
+Content-Type: application/json
+
+{ "nombre": "Vacunación", "descripcion": "Vacuna antirrábica", "precio": 30000 }
+
+### Registrar venta con producto y servicio (RF01) -> descuenta inventario (RF13)
+POST http://localhost:8080/ventas
+Content-Type: application/json
+
+{ "usuarioId": 1, "detalles": [ { "productoId": 1, "cantidad": 2 }, { "servicioId": 1, "cantidad": 1 } ] }
+
+### Verificar que el inventario bajó (RF13)
+GET http://localhost:8080/productos
+
+### Consultar ventas (RF02)
+GET http://localhost:8080/ventas
+
+### Venta sin existencias suficientes (debe responder 409)
+POST http://localhost:8080/ventas
+Content-Type: application/json
+
+{ "usuarioId": 1, "detalles": [ { "productoId": 1, "cantidad": 9999 } ] }
+
+### Modificar venta (RF03)
+PUT http://localhost:8080/ventas/1
+Content-Type: application/json
+
+{ "usuarioId": 1, "detalles": [ { "productoId": 1, "cantidad": 1 } ] }
+
+### Registrar gasto (RF05)
+POST http://localhost:8080/gastos
+Content-Type: application/json
+
+{ "monto": 120000, "descripcion": "Pago de arriendo", "usuarioId": 1 }
+
+### Consultar gastos (RF06)
+GET http://localhost:8080/gastos
+
+### Modificar gasto (RF07)
+PUT http://localhost:8080/gastos/1
+Content-Type: application/json
+
+{ "monto": 130000, "descripcion": "Pago de arriendo y servicios", "usuarioId": 1 }
+
+### Validación fallida (debe responder 400)
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{ "nombre": "", "cantidadDisponible": -1, "precioVenta": 0 }
+
+### Eliminar gasto (RF08)
+DELETE http://localhost:8080/gastos/4
+
+### Eliminar venta (RF04) -> devuelve existencias al inventario
+DELETE http://localhost:8080/ventas/1
+
+### ELIMINAR PRODUCTO
+DELETE http://localhost:8080/productos/6
